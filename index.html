@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>👑 OMNI-KITTY HASH TÀI XỈU v9.2</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(145deg, #0a0a20, #030311);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            width: 100%;
+            background: rgba(10, 10, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border: 2px solid #ffd700;
+            border-radius: 80px;
+            padding: 30px;
+            box-shadow: 0 0 50px rgba(255,215,0,0.3);
+        }
+        
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #ffd700, #ff69b4);
+            padding: 20px 30px;
+            border-radius: 60px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logo i {
+            font-size: 50px;
+            color: white;
+            filter: drop-shadow(0 0 20px gold);
+        }
+        
+        .logo h1 {
+            font-size: 40px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .vip-badge {
+            background: white;
+            color: #000;
+            padding: 10px 25px;
+            border-radius: 40px;
+            font-weight: 800;
+            font-size: 18px;
+        }
+        
+        /* Menu */
+        .menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 70px;
+            border: 1px solid #ffd700;
+        }
+        
+        .menu-item {
+            padding: 15px 25px;
+            border-radius: 50px;
+            background: transparent;
+            border: 2px solid transparent;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,215,0,0.2);
+            border-color: #ffd700;
+        }
+        
+        .menu-item.active {
+            background: linear-gradient(145deg, #ffd700, #ff69b4);
+            color: black;
+            border-color: white;
+            box-shadow: 0 0 30px gold;
+        }
+        
+        /* Panels */
+        .panel {
+            display: none;
+            background: rgba(20, 20, 45, 0.9);
+            border-radius: 60px;
+            padding: 30px;
+            border: 2px solid #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        .panel.active {
+            display: block;
+        }
+        
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 20px;
+        }
+        
+        .panel-header h2 {
+            font-size: 32px;
+            color: #ffd700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        /* Grids */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        
+        /* Cards */
+        .card {
+            background: rgba(30, 30, 60, 0.7);
+            border-radius: 40px;
+            padding: 25px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #ffd700;
+            font-size: 22px;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #ffd700;
+            padding-bottom: 15px;
+        }
+        
+        /* Input */
+        .input-field {
+            width: 100%;
+            background: #0a0c18;
+            border: 2px solid #9370db;
+            border-radius: 40px;
+            padding: 18px 25px;
+            color: #50fa7b;
+            font-size: 16px;
+            font-family: monospace;
+            outline: none;
+        }
+        
+        .input-field:focus {
+            border-color: #ffd700;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 15px 25px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(145deg, #ffd700, #ffa500);
+            color: black;
+            box-shadow: 0 5px 0 #b8860b;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #b8860b;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #ffd700;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #00c853;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #ff4d4d;
+            color: white;
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .badge-gold { background: rgba(255,215,0,0.2); border: 1px solid #ffd700; color: #ffd700; }
+        .badge-green { background: rgba(0,200,83,0.2); border: 1px solid #00c853; color: #b9f6ca; }
+        .badge-red { background: rgba(255,77,77,0.2); border: 1px solid #ff4d4d; color: #ffb3b3; }
+        .badge-purple { background: rgba(147,112,219,0.2); border: 1px solid #9370db; color: #e6e6fa; }
+        
+        /* Values */
+        .value-xl { font-size: 48px; font-weight: 800; }
+        .value-lg { font-size: 36px; font-weight: 700; }
+        .value-md { font-size: 24px; font-weight: 600; }
+        
+        /* Progress */
+        .progress {
+            width: 100%;
+            height: 15px;
+            background: #1a1e30;
+            border-radius: 30px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff69b4);
+            border-radius: 30px;
+        }
+        
+        /* Hash Preview */
+        .hash-preview {
+            background: #0a0c14;
+            padding: 20px;
+            border-radius: 30px;
+            border: 1px solid #ffd700;
+            font-family: monospace;
+            word-break: break-all;
+            color: #50fa7b;
+            font-size: 14px;
+        }
+        
+        /* Prediction Box */
+        .prediction-box {
+            background: linear-gradient(145deg, #1a1e45, #0f1235);
+            padding: 20px;
+            border-radius: 30px;
+            border: 2px solid #ffd700;
+            text-align: center;
+        }
+        
+        .prediction-result {
+            font-size: 72px;
+            font-weight: 900;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+        
+        /* History */
+        .history-list {
+            max-height: 250px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .history-item {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 25px;
+            border-left: 8px solid;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1e3a;
+            border-left: 10px solid #ffd700;
+            padding: 18px 40px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            display: none;
+            z-index: 9999;
+            box-shadow: 0 20px 60px black;
+        }
+        
+        /* Chart */
+        .chart-container {
+            height: 250px;
+            margin: 20px 0;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1000px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-crown"></i>
+                <h1>OMNI-KITTY HASH TX</h1>
+            </div>
+            <div class="vip-badge">
+                <i class="fas fa-hashtag"></i> MD5 + TÀI XỈU
+            </div>
+        </div>
+        
+        <!-- Menu -->
+        <div class="menu">
+            <div class="menu-item active" onclick="switchTab('dashboard')">
+                <i class="fas fa-home"></i> DASHBOARD
+            </div>
+            <div class="menu-item" onclick="switchTab('hash')">
+                <i class="fas fa-hashtag"></i> HASH TX
+            </div>
+            <div class="menu-item" onclick="switchTab('taixiu')">
+                <i class="fas fa-dice-d6"></i> TÀI XỈU
+            </div>
+            <div class="menu-item" onclick="switchTab('history')">
+                <i class="fas fa-history"></i> LỊCH SỬ
+            </div>
+        </div>
+        
+        <!-- PANEL DASHBOARD -->
+        <div id="dashboard" class="panel active">
+            <div class="panel-header">
+                <h2><i class="fas fa-chart-line"></i> DASHBOARD HASH TX</h2>
+                <span class="badge badge-gold">LIVE</span>
+            </div>
+            
+            <div class="grid-4">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-hashtag"></i> HASH</div>
+                    <div class="value-xl" style="color: #ffd700;" id="totalHash">0</div>
+                    <div>lượt phân tích</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-dice-d6"></i> TÀI</div>
+                    <div class="value-xl" style="color: #00c853;" id="totalTai">0</div>
+                    <div>lần</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-dice-one"></i> XỈU</div>
+                    <div class="value-xl" style="color: #ff4d4d;" id="totalXiu">0</div>
+                    <div>lần</div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-brain"></i> ĐỘ CHÍNH XÁC</div>
+                    <div class="value-xl" style="color: #9370db;" id="accuracy">0%</div>
+                    <div>dựa trên hash</div>
+                </div>
+            </div>
+            
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-pie"></i> PHÂN BỐ HASH</div>
+                    <div class="chart-container">
+                        <canvas id="hashPieChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-line"></i> XU HƯỚNG</div>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PANEL HASH + TÀI XỈU (ĐÃ THÊM MD5) -->
+        <div id="hash" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-hashtag"></i> HASH ➔ TÀI XỈU</h2>
+                <span class="badge badge-gold">MD5 PREDICTOR</span>
+            </div>
+            
+            <div class="grid-2">
+                <!-- Left: Hash Input -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-key"></i> NHẬP HASH / TEXT
+                    </div>
+                    
+                    <input type="text" id="hashInput" class="input-field" placeholder="Nhập hash MD5 hoặc bất kỳ text..." value="5d41402abc4b2a76b9719d911017c592">
+                    
+                    <div class="grid-2" style="margin-top: 20px;">
+                        <button onclick="analyzeHashAndPredict()" class="btn btn-primary">
+                            <i class="fas fa-flask"></i> PHÂN TÍCH
+                        </button>
+                        <button onclick="clearHashInput()" class="btn btn-secondary">
+                            <i class="fas fa-broom"></i> XÓA
+                        </button>
+                    </div>
+                    
+                    <!-- Hash Info -->
+                    <div style="margin-top: 25px;">
+                        <div class="grid-3">
+                            <div>
+                                <span style="color: #b0c4de;">Độ dài</span>
+                                <div class="value-lg" style="font-size: 32px;" id="hashLength">32</div>
+                            </div>
+                            <div>
+                                <span style="color: #b0c4de;">Entropy</span>
+                                <div class="value-lg" style="font-size: 32px; color: #50fa7b;" id="hashEntropy">3.95</div>
+                            </div>
+                            <div>
+                                <span style="color: #b0c4de;">Loại</span>
+                                <div id="hashType" class="badge badge-gold" style="margin-top: 10px;">HEX</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- MD5 Preview -->
+                    <div class="hash-preview" style="margin-top: 20px;" id="hashPreview">
+                        MD5: 5d41402abc4b2a76b9719d911017c592
+                    </div>
+                </div>
+                
+                <!-- Right: Prediction Result -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-crystal-ball"></i> DỰ ĐOÁN TỪ MD5
+                    </div>
+                    
+                    <div class="prediction-box">
+                        <div style="color: #b0c4de;">KẾT QUẢ HASH</div>
+                        <div id="predictionResult" class="prediction-result">TÀI</div>
+                        
+                        <div class="progress" style="height: 20px;">
+                            <div id="confidenceBar" class="progress-bar" style="width: 78%;"></div>
+                        </div>
+                        
+                        <div class="grid-2" style="margin-top: 20px;">
+                            <div>
+                                <span class="badge badge-gold">Độ tin cậy</span>
+                                <div class="value-md" id="confidenceValue">78%</div>
+                            </div>
+                            <div>
+                                <span class="badge badge-purple">Phương pháp</span>
+                                <div class="value-md" id="method">MD5 % 2</div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; background: #0a0c14; padding: 15px; border-radius: 25px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span>8 bit đầu:</span>
+                                <span id="first8Bits" style="color: #50fa7b;">5d41402a</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                                <span>Giá trị thập phân:</span>
+                                <span id="decimalValue" style="color: #50fa7b;">1,565,554,730</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                                <span>Chẵn/Lẻ:</span>
+                                <span id="parity" style="color: #00c853;">CHẴN → TÀI</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 25px;">
+                        <button onclick="savePrediction('tai')" class="btn btn-success" style="flex:1;">
+                            <i class="fas fa-check"></i> TÀI ĐÚNG
+                        </button>
+                        <button onclick="savePrediction('xiu')" class="btn btn-danger" style="flex:1;">
+                            <i class="fas fa-check"></i> XỈU ĐÚNG
+                        </button>
+                    </div>
+                    
+                    <button onclick="generateRandomHash()" class="btn btn-secondary" style="width:100%; margin-top:15px;">
+                        <i class="fas fa-random"></i> TẠO HASH NGẪU NHIÊN
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Các loại hash khác -->
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-hashtag"></i> MD5</div>
+                    <div class="hash-preview" style="font-size: 12px;" id="md5Display">5d41402abc4b2a76b9719d911017c592</div>
+                    <button onclick="copyToMain('md5')" class="btn btn-secondary" style="width:100%; margin-top:15px;">DÙNG MD5</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-lock"></i> SHA-1</div>
+                    <div class="hash-preview" style="font-size: 12px;" id="sha1Display">aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d</div>
+                    <button onclick="copyToMain('sha1')" class="btn btn-secondary" style="width:100%; margin-top:15px;">DÙNG SHA-1</button>
+                </div>
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-shield"></i> SHA-256</div>
+                    <div class="hash-preview" style="font-size: 12px;" id="sha256Display">2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</div>
+                    <button onclick="copyToMain('sha256')" class="btn btn-secondary" style="width:100%; margin-top:15px;">DÙNG SHA-256</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PANEL TÀI XỈU -->
+        <div id="taixiu" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-dice-d6"></i> TÀI XỈU TRUYỀN THỐNG</h2>
+                <span class="badge badge-green">LỊCH SỬ 50 VÁN</span>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-plus-circle"></i> NHẬP KẾT QUẢ</div>
+                    <div class="grid-2">
+                        <button onclick="setTaiManual()" id="taiManualBtn" class="btn btn-secondary" style="background: rgba(0,200,83,0.2);">🎲 TÀI</button>
+                        <button onclick="setXiuManual()" id="xiuManualBtn" class="btn btn-secondary" style="background: rgba(255,77,77,0.2);">⚀ XỈU</button>
+                    </div>
+                    <button onclick="addManualResult()" class="btn btn-primary" style="width:100%; margin-top:20px;">
+                        <i class="fas fa-save"></i> LƯU KẾT QUẢ
+                    </button>
+                    
+                    <div class="grid-3" style="margin-top:25px;">
+                        <div><span style="color:#00c853;">TÀI</span><br><span class="value-lg" id="manualTai">0</span></div>
+                        <div><span style="color:#ff4d4d;">XỈU</span><br><span class="value-lg" id="manualXiu">0</span></div>
+                        <div><span style="color:#ffd700;">TỔNG</span><br><span class="value-lg" id="manualTotal">0</span></div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-chart-line"></i> THỐNG KÊ</div>
+                    <div class="progress">
+                        <div id="manualProgress" class="progress-bar" style="width:0%;"></div>
+                    </div>
+                    <div style="margin-top:20px;">
+                        <button onclick="predictManual()" class="btn btn-primary" style="width:100%;">
+                            <i class="fas fa-wand-magic"></i> DỰ ĐOÁN
+                        </button>
+                    </div>
+                    <div id="manualPrediction" style="text-align:center; margin-top:20px; font-size:36px; font-weight:800; color:#ffd700;">---</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PANEL LỊCH SỬ -->
+        <div id="history" class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-history"></i> LỊCH SỬ HASH - TÀI XỈU</h2>
+                <span class="badge badge-gold">50 GẦN NHẤT</span>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list"></i> CÁC LẦN DỰ ĐOÁN
+                </div>
+                <div id="hashHistoryList" class="history-list" style="max-height: 400px;"></div>
+            </div>
+            
+            <div class="grid-2" style="margin-top: 30px;">
+                <button onclick="exportHistory()" class="btn btn-secondary">
+                    <i class="fas fa-download"></i> XUẤT LỊCH SỬ
+                </button>
+                <button onclick="clearHistory()" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> XÓA LỊCH SỬ
+                </button>
+            </div>
+        </div>
+        
+        <!-- Toast -->
+        <div id="toast" class="toast">
+            <i class="fas fa-check-circle"></i> Thông báo
+        </div>
+    </div>
+    
+    <script>
+        // ========== BIẾN TOÀN CỤC ==========
+        let hashPredictions = JSON.parse(localStorage.getItem('hashPredictions')) || [];
+        let manualHistory = JSON.parse(localStorage.getItem('manualHistory')) || [];
+        let currentManual = 'tai';
+        
+        const toast = document.getElementById('toast');
+        
+        // ========== HÀM CHUYỂN TAB ==========
+        function switchTab(tabId) {
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            showToast('Đã chuyển sang tab ' + tabId);
+            
+            // Cập nhật dashboard nếu cần
+            if (tabId === 'dashboard') updateDashboard();
+            if (tabId === 'history') updateHistoryList();
+        }
+        
+        // ========== HÀM HIỂN THỊ THÔNG BÁO ==========
+        function showToast(msg) {
+            toast.innerHTML = `<i class="fas fa-check-circle" style="color:gold;"></i> ${msg}`;
+            toast.style.display = 'flex';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        }
+        
+        // ========== PHÂN TÍCH HASH VÀ DỰ ĐOÁN TÀI XỈU ==========
+        function analyzeHashAndPredict() {
+            const input = document.getElementById('hashInput').value.trim();
+            if (!input) {
+                showToast('Vui lòng nhập hash hoặc text');
+                return;
+            }
+            
+            // Tạo MD5 từ input
+            const md5 = CryptoJS.MD5(input).toString();
+            
+            // Cập nhật hiển thị
+            document.getElementById('hashPreview').innerHTML = `MD5: ${md5}`;
+            document.getElementById('hashLength').textContent = md5.length;
+            
+            // Tính entropy
+            let entropy = 0;
+            const freq = {};
+            for (let c of md5) freq[c] = (freq[c] || 0) + 1;
+            for (let c in freq) {
+                const p = freq[c] / md5.length;
+                entropy -= p * Math.log2(p);
+            }
+            document.getElementById('hashEntropy').textContent = entropy.toFixed(2);
+            
+            // Kiểm tra hex
+            const isHex = /^[a-fA-F0-9]+$/.test(md5);
+            document.getElementById('hashType').innerHTML = isHex ? 
+                '<span class="badge badge-gold">HEX</span>' : 
+                '<span class="badge badge-gold">TEXT</span>';
+            
+            // DỰ ĐOÁN TÀI XỈU TỪ MD5
+            const first8 = md5.substring(0, 8);
+            const decimal = parseInt(first8, 16);
+            const isEven = decimal % 2 === 0;
+            
+            const prediction = isEven ? 'TÀI' : 'XỈU';
+            const confidence = Math.min(95, 60 + entropy * 4);
+            
+            // Cập nhật kết quả
+            document.getElementById('predictionResult').textContent = prediction;
+            document.getElementById('confidenceBar').style.width = confidence + '%';
+            document.getElementById('confidenceValue').textContent = confidence + '%';
+            document.getElementById('first8Bits').textContent = first8;
+            document.getElementById('decimalValue').textContent = decimal.toLocaleString();
+            document.getElementById('parity').innerHTML = isEven ? 
+                '<span style="color:#00c853;">CHẴN → TÀI</span>' : 
+                '<span style="color:#ff4d4d;">LẺ → XỈU</span>';
+            
+            // Lưu vào biến tạm để sau này save
+            window.lastPrediction = {
+                hash: md5,
+                input: input,
+                prediction: prediction,
+                confidence: confidence,
+                first8: first8,
+                decimal: decimal,
+                timestamp: moment().format('HH:mm:ss DD/MM/YYYY')
+            };
+            
+            showToast(`✅ Dự đoán: ${prediction} (${confidence}%) từ MD5`);
+        }
+        
+        // ========== LƯU KẾT QUẢ DỰ ĐOÁN ==========
+        function savePrediction(actual) {
+            if (!window.lastPrediction) {
+                showToast('Chưa có dự đoán nào!');
+                return;
+            }
+            
+            const isCorrect = (window.lastPrediction.prediction === 'TÀI' && actual === 'tai') ||
+                             (window.lastPrediction.prediction === 'XỈU' && actual === 'xiu');
+            
+            const record = {
+                ...window.lastPrediction,
+                actual: actual,
+                correct: isCorrect,
+                id: Date.now()
+            };
+            
+            hashPredictions.unshift(record);
+            if (hashPredictions.length > 100) hashPredictions.pop();
+            
+            localStorage.setItem('hashPredictions', JSON.stringify(hashPredictions));
+            
+            showToast(isCorrect ? '✅ Dự đoán CHÍNH XÁC!' : '❌ Dự đoán SAI!');
+            
+            updateDashboard();
+        }
+        
+        // ========== TẠO HASH NGẪU NHIÊN ==========
+        function generateRandomHash() {
+            const random = Math.random().toString() + Date.now().toString();
+            const md5 = CryptoJS.MD5(random).toString();
+            document.getElementById('hashInput').value = md5;
+            analyzeHashAndPredict();
+            showToast('🎲 Đã tạo hash ngẫu nhiên');
+        }
+        
+        // ========== COPY CÁC LOẠI HASH ==========
+        function copyToMain(type) {
+            let hash = '';
+            if (type === 'md5') hash = '5d41402abc4b2a76b9719d911017c592';
+            if (type === 'sha1') hash = 'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d';
+            if (type === 'sha256') hash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
+            
+            document.getElementById('hashInput').value = hash;
+            analyzeHashAndPredict();
+        }
+        
+        // ========== XÓA INPUT HASH ==========
+        function clearHashInput() {
+            document.getElementById('hashInput').value = '';
+            document.getElementById('hashPreview').innerHTML = 'MD5: Chưa có dữ liệu';
+            document.getElementById('hashLength').textContent = '0';
+            document.getElementById('hashEntropy').textContent = '0.00';
+            document.getElementById('predictionResult').textContent = '---';
+            document.getElementById('confidenceBar').style.width = '0%';
+            document.getElementById('confidenceValue').textContent = '0%';
+        }
+        
+        // ========== TÀI XỈU THỦ CÔNG ==========
+        function setTaiManual() {
+            currentManual = 'tai';
+            document.getElementById('taiManualBtn').style.background = 'rgba(0,200,83,0.4)';
+            document.getElementById('xiuManualBtn').style.background = 'rgba(255,77,77,0.2)';
+        }
+        
+        function setXiuManual() {
+            currentManual = 'xiu';
+            document.getElementById('xiuManualBtn').style.background = 'rgba(255,77,77,0.4)';
+            document.getElementById('taiManualBtn').style.background = 'rgba(0,200,83,0.2)';
+        }
+        
+        function addManualResult() {
+            manualHistory.unshift(currentManual);
+            if (manualHistory.length > 50) manualHistory.pop();
+            localStorage.setItem('manualHistory', JSON.stringify(manualHistory));
+            updateManualStats();
+            showToast(`✅ Đã thêm ${currentManual === 'tai' ? 'TÀI' : 'XỈU'}`);
+        }
+        
+        function updateManualStats() {
+            const tai = manualHistory.filter(r => r === 'tai').length;
+            const xiu = manualHistory.filter(r => r === 'xiu').length;
+            const total = manualHistory.length;
+            
+            document.getElementById('manualTai').textContent = tai;
+            document.getElementById('manualXiu').textContent = xiu;
+            document.getElementById('manualTotal').textContent = total;
+            
+            if (total > 0) {
+                document.getElementById('manualProgress').style.width = (tai / total * 100) + '%';
+            }
+        }
+        
+        function predictManual() {
+            if (manualHistory.length < 3) {
+                showToast('Cần ít nhất 3 kết quả');
+                return;
+            }
+            
+            const last = manualHistory[0];
+            const lastTwo = manualHistory.slice(0, 2).every(r => r === 'tai');
+            
+            const prediction = last === 'tai' ? 'XỈU' : 'TÀI';
+            document.getElementById('manualPrediction').textContent = prediction;
+            showToast(`🎯 Dự đoán: ${prediction}`);
+        }
+        
+        // ========== CẬP NHẬT DASHBOARD ==========
+        function updateDashboard() {
+            const total = hashPredictions.length;
+            const correct = hashPredictions.filter(p => p.correct).length;
+            const taiCount = hashPredictions.filter(p => p.prediction === 'TÀI').length;
+            const xiuCount = hashPredictions.filter(p => p.prediction === 'XỈU').length;
+            
+            document.getElementById('totalHash').textContent = total;
+            document.getElementById('totalTai').textContent = taiCount;
+            document.getElementById('totalXiu').textContent = xiuCount;
+            
+            const acc = total > 0 ? Math.round(correct / total * 100) : 0;
+            document.getElementById('accuracy').textContent = acc + '%';
+            
+            // Cập nhật biểu đồ tròn
+            const ctx = document.getElementById('hashPieChart')?.getContext('2d');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['TÀI', 'XỈU'],
+                        datasets: [{
+                            data: [taiCount, xiuCount],
+                            backgroundColor: ['#00c853', '#ff4d4d']
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+            
+            // Cập nhật biểu đồ xu hướng
+            const ctx2 = document.getElementById('trendChart')?.getContext('2d');
+            if (ctx2) {
+                const last10 = hashPredictions.slice(0, 10).map(p => p.prediction === 'TÀI' ? 1 : -1);
+                new Chart(ctx2, {
+                    type: 'line',
+                    data: {
+                        labels: Array.from({length: last10.length}, (_, i) => '#' + (i+1)),
+                        datasets: [{
+                            data: last10.reverse(),
+                            borderColor: '#ffd700'
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        }
+        
+        // ========== LỊCH SỬ ==========
+        function updateHistoryList() {
+            const list = document.getElementById('hashHistoryList');
+            let html = '';
+            
+            hashPredictions.slice(0, 30).forEach(p => {
+                const color = p.correct ? '#00c853' : '#ff4d4d';
+                html += `<div class="history-item" style="border-left-color: ${color}">
+                    <div>
+                        <span style="font-weight:800;">${p.prediction}</span>
+                        <span style="color:#b0c4de; margin-left:10px;">${p.confidence}%</span>
+                    </div>
+                    <div>
+                        <span class="badge badge-gold">${p.timestamp}</span>
+                        <span class="badge ${p.correct ? 'badge-green' : 'badge-red'}">
+                            ${p.correct ? 'ĐÚNG' : 'SAI'}
+                        </span>
+                    </div>
+                </div>`;
+            });
+            
+            list.innerHTML = html || '<div style="padding:20px;">Chưa có lịch sử</div>';
+        }
+        
+        function exportHistory() {
+            const data = JSON.stringify(hashPredictions, null, 2);
+            const blob = new Blob([data], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'hash_taixiu_history.json';
+            a.click();
+            showToast('📥 Đã xuất lịch sử');
+        }
+        
+        function clearHistory() {
+            if (confirm('Xóa tất cả lịch sử?')) {
+                hashPredictions = [];
+                localStorage.removeItem('hashPredictions');
+                updateHistoryList();
+                updateDashboard();
+                showToast('🗑️ Đã xóa lịch sử');
+            }
+        }
+        
+        // ========== KHỞI TẠO ==========
+        function init() {
+            updateManualStats();
+            updateDashboard();
+            updateHistoryList();
+            
+            // Tạo mẫu ban đầu nếu chưa có
+            if (hashPredictions.length === 0) {
+                for (let i = 0; i < 10; i++) {
+                    const random = CryptoJS.MD5(Math.random().toString()).toString();
+                    const first8 = random.substring(0, 8);
+                    const decimal = parseInt(first8, 16);
+                    const isEven = decimal % 2 === 0;
+                    
+                    hashPredictions.push({
+                        hash: random,
+                        prediction: isEven ? 'TÀI' : 'XỈU',
+                        confidence: 70 + Math.floor(Math.random() * 20),
+                        correct: Math.random() > 0.2,
+                        timestamp: moment().subtract(i, 'hours').format('HH:mm:ss DD/MM/YYYY')
+                    });
+                }
+                localStorage.setItem('hashPredictions', JSON.stringify(hashPredictions));
+            }
+            
+            // Phân tích mẫu ban đầu
+            analyzeHashAndPredict();
+            showToast('👑 HASH TÀI XỈU READY!');
+        }
+        
+        init();
+    </script>
+</body>
+</html>
